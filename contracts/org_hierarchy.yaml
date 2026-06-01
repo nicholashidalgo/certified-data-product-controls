@@ -1,0 +1,107 @@
+# Data Contract: Organizational Hierarchy (Awarding Agency and Sub-Agency)
+# Nicholas Hidalgo
+# Source: USAspending.gov — VA FY2023 contracts
+
+contract_version: "0.1.0"
+domain: org_hierarchy
+status: active
+owner_role: data_owner
+steward_role: data_steward
+last_reviewed: "2026-06-01"
+next_review: "2026-09-01"
+
+source:
+  system: USAspending.gov
+  endpoint: "POST https://api.usaspending.gov/api/v2/bulk_download/awards/"
+  source_proof: "https://api.usaspending.gov/docs/endpoints"
+  file_format: csv
+  license: Public Domain (U.S. Government Works)
+
+grain:
+  description: >
+    Organizational hierarchy is embedded in the award records (not a separate entity table
+    in Phase 0). Grain for controls purposes is one row per award. The hierarchy is:
+    toptier agency → subtier agency → awarding office.
+  primary_keys:
+    - contract_award_unique_key
+
+required_fields:
+  - name: awarding_agency_code
+    type: varchar(4)
+    description: Toptier agency 3-digit code. For VA = "036".
+    nullable: false
+    pii: false
+    classification: public
+    accepted_values: ["036"]
+  - name: awarding_agency_name
+    type: text
+    description: Full name of the toptier awarding agency.
+    nullable: false
+    pii: false
+    classification: public
+    accepted_values: ["Department of Veterans Affairs"]
+  - name: awarding_sub_agency_code
+    type: varchar(8)
+    description: Subtier agency code within the toptier agency.
+    nullable: true
+    pii: false
+    classification: public
+  - name: awarding_sub_agency_name
+    type: text
+    description: Full name of the awarding subtier agency.
+    nullable: true
+    pii: false
+    classification: public
+
+optional_fields:
+  - name: awarding_office_code
+    type: varchar(6)
+    description: Awarding contracting office code.
+    nullable: true
+    pii: false
+    classification: public
+  - name: awarding_office_name
+    type: text
+    description: Awarding contracting office name.
+    nullable: true
+    pii: false
+    classification: public
+  - name: funding_agency_code
+    type: varchar(4)
+    description: Toptier funding agency code (may differ from awarding agency).
+    nullable: true
+    pii: false
+    classification: public
+  - name: funding_agency_name
+    type: text
+    description: Name of the funding toptier agency.
+    nullable: true
+    pii: false
+    classification: public
+  - name: funding_sub_agency_code
+    type: varchar(8)
+    description: Subtier funding agency code.
+    nullable: true
+    pii: false
+    classification: public
+  - name: funding_sub_agency_name
+    type: text
+    description: Name of the funding subtier agency.
+    nullable: true
+    pii: false
+    classification: public
+
+refresh_expectation:
+  type: snapshot
+  cadence: one-time for Phase 0; refreshable on demand via loader
+  sla_days: N/A (pinned snapshot)
+
+known_limitations:
+  - Organizational hierarchy is denormalized into the award record; no separate agency dimension table in Phase 0.
+  - Funding agency may differ from awarding agency for intra-agency transfers.
+  - Agency names in USAspending may not match current organizational names if agencies were renamed.
+
+quality_thresholds:
+  agency_code_null_rate_max: 0.0
+  agency_code_invalid_rate_max: 0.0
+  subagency_orphan_rate_max: 0.001

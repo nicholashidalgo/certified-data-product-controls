@@ -1,0 +1,132 @@
+# Business Glossary
+# Nicholas Hidalgo
+# Starter terms for the VA FY2023 contracts reference implementation.
+
+version: "0.1.0"
+last_updated: "2026-06-01"
+
+terms:
+
+  - term: Award
+    definition: >
+      A binding agreement between a federal agency and a recipient that obligates federal funds
+      for the delivery of goods or services or for a grant purpose. In this control plane,
+      "award" refers specifically to prime contract awards unless otherwise specified.
+    grain: one record per contract award (identified by contract_award_unique_key)
+    owner: data_owner
+    source: FAR Part 2, USAspending API documentation
+
+  - term: Contract Award
+    definition: >
+      A procurement award instrument used to acquire goods or services from a vendor.
+      Federal contract award types are classified by FPDS type codes:
+      A (BPA Call), B (Purchase Order), C (Delivery Order), D (Definitive Contract).
+    grain: one record per contract instrument (identified by award_id_piid)
+    owner: data_owner
+    source: FPDS-NG Data Dictionary, FAR Part 16
+
+  - term: UEI (Unique Entity Identifier)
+    definition: >
+      A 12-character alphanumeric identifier assigned by SAM.gov to uniquely identify an
+      organization doing business with the federal government. Replaced DUNS in April 2022.
+    grain: one UEI per legal entity (or entity + business type combination in SAM.gov)
+    owner: data_steward
+    source: "SAM.gov, 2 CFR Part 25"
+
+  - term: PIID (Procurement Instrument Identifier)
+    definition: >
+      The unique identifier assigned to a federal contract, task order, delivery order,
+      or other procurement instrument. Composed of a prefix identifying the contracting office,
+      fiscal year, instrument type, and sequence number.
+    grain: one per contract base award; modifications share the same PIID
+    owner: data_steward
+    source: FPDS-NG, DFARS 204.1601
+
+  - term: Total Obligated Amount
+    definition: >
+      The cumulative sum of all federal dollars obligated to an award as of the data pull date,
+      including all modifications (increases, decreases, and deobligations).
+    grain: one per prime award (award_id_piid)
+    formula: "SUM(federal_action_obligation) over all modifications for the award"
+    exclusions: Unliquidated obligations (outstanding commitments not yet disbursed)
+    owner: data_owner
+    source: USAspending.gov, OMB Circular A-11
+
+  - term: Obligation
+    definition: >
+      A legally binding commitment of federal funds. When a federal agency signs a contract,
+      it obligates funds from its appropriation. A single award may have multiple obligation
+      modifications over its lifecycle.
+    grain: one per transaction/modification
+    owner: data_owner
+    source: "31 U.S.C. § 1501, OMB Circular A-11"
+
+  - term: Period of Performance (PoP)
+    definition: >
+      The date range during which the awarded goods or services are to be delivered.
+      Defined by period_of_performance_start_date and period_of_performance_current_end_date.
+      The end date may be extended through modifications.
+    grain: one per award
+    owner: data_steward
+    source: FAR 52.211-10, USAspending field definitions
+
+  - term: NAICS Code
+    definition: >
+      North American Industry Classification System — a 6-digit code that classifies the
+      primary industry sector of the goods or services procured in a contract award.
+    grain: one per award (the primary NAICS for the procurement)
+    owner: data_steward
+    source: U.S. Census Bureau NAICS Manual 2022, FAR 19.102
+
+  - term: PSC (Product or Service Code)
+    definition: >
+      A 4-character code used by the federal government to classify the specific product
+      or service procured. Maintained by GSA. Used for spending analysis and market research.
+    grain: one per award
+    owner: data_steward
+    source: GSA PSC Manual
+
+  - term: Awarding Agency
+    definition: >
+      The federal department or agency that executes and administers the contract award.
+      Identified by a toptier agency code (e.g., "036" for Department of Veterans Affairs).
+    grain: one per award (toptier + subtier combination)
+    owner: data_owner
+    source: USAspending.gov agency codes, FPDS-NG
+
+  - term: Place of Performance (PoP)
+    definition: >
+      The primary geographic location where the contracted goods are delivered or services
+      are performed. Expressed as country code (ISO 3166-1 alpha-3), state code, city, and ZIP.
+    grain: one per award
+    owner: data_steward
+    source: FAR 4.606, USAspending field definitions
+
+  - term: DQ Score
+    definition: >
+      A composite metric (0–100) representing the proportion of data quality controls that
+      passed in the most recent run, weighted by severity. The only source of truth for
+      DQ scores is dq_results/. Scores are never fabricated.
+    grain: one per domain per control run
+    formula: "SUM(weight_i × pass_i) / SUM(weight_i) × 100 where weight = HIGH:3, MEDIUM:2, LOW:1"
+    exclusions: Controls not yet run (not yet measured — excluded, not counted as failures)
+    owner: data_steward
+    source: framework/control-library.yaml, reference-implementation/dq_results/
+
+  - term: Critical Data Element (CDE)
+    definition: >
+      A field or attribute deemed essential for a specific business use case or regulatory
+      obligation. CDEs receive elevated quality monitoring, mandatory ownership assignment,
+      and explicit inclusion in AI readiness assessments.
+    grain: one per field per domain
+    owner: data_owner
+    source: governance/cde/critical_data_elements.yml
+
+  - term: Fiscal Year (FY)
+    definition: >
+      The U.S. federal government fiscal year, which runs October 1 through September 30.
+      FY2023 spans October 1, 2022 through September 30, 2023. Awards are assigned to a
+      fiscal year by their base action date.
+    grain: N/A (temporal classification)
+    owner: data_steward
+    source: "31 U.S.C. § 1102"

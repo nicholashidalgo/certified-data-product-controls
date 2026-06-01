@@ -1,0 +1,18 @@
+dataset_name:
+source_name:
+source_url:
+retrieval_method:
+api_endpoint:
+query_parameters:
+download_parameters:
+pull_date:
+source_license_or_terms:
+row_count:
+checksum:
+checksum_algorithm: sha256
+dataset_grain:
+primary_key_or_uniqueness_expectation:
+refresh_expectation:
+known_limitations:
+source_owner_or_publisher:
+verification_notes:

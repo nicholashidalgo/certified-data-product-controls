@@ -1,0 +1,61 @@
+# Data files — reproduce from loader, do not commit
+reference-implementation/data/
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+
+# Personal interview / translation documents
+resume_translation.md
+interview_talk_track.md
+*interview_prep*
+*interview_notes*
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+build/
+dist/
+*.egg-info/
+*.egg
+.eggs/
+pip-wheel-metadata/
+.venv/
+venv/
+env/
+.tox/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+htmlcov/
+.coverage
+coverage.xml
+*.cover
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+
+# JetBrains / VS Code
+.idea/
+.vscode/
+*.iml
+
+# Node (for any tooling scripts)
+node_modules/
+npm-debug.log*
+
+# Logs
+*.log
+logs/
+
+# Generated outputs that shouldn't be committed
+reference-implementation/dq_results/*.json
+reports/*.pdf
+scorecard/*.html

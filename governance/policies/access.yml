@@ -1,0 +1,69 @@
+# Data Access Policy
+# Nicholas Hidalgo
+
+version: "0.1.0"
+last_updated: "2026-06-01"
+
+policy_statement: >
+  Access to data in this control plane follows a least-privilege model. USAspending award data
+  is public domain, but the PostgreSQL warehouse, derived analyses, and governance artifacts
+  are governed by role-based access controls. No write credentials are granted to automated
+  tooling. All access is read-only for connected tools and agents.
+
+principles:
+  - least_privilege: Grant only the minimum access required for the stated purpose.
+  - read_only_for_tools: All automated agents and connected tooling have read-only database access.
+  - no_credentials_in_code: Database credentials are loaded from environment variables only; never hardcoded.
+  - audit_all_access: Access to Confidential and Restricted tiers is logged to audits/audit_log.jsonl.
+
+roles:
+  - role: data_owner
+    description: Full read access to all domains. Approve schema changes and policy updates.
+    database_access: read (all schemas)
+    governance_access: read-write (contracts, policies)
+    dq_results_access: read
+
+  - role: data_steward
+    description: Read access to all domains. Write access to governance artifacts.
+    database_access: read (all schemas)
+    governance_access: read-write (glossary, CDEs, ownership, lineage)
+    dq_results_access: read
+
+  - role: data_analyst
+    description: Read access to governed (processed) tables only.
+    database_access: read (processed schema only)
+    governance_access: read
+    dq_results_access: read
+
+  - role: governance_agent
+    description: Automated Claude Code subagents — read-only database access.
+    database_access: read (all schemas, read-only)
+    governance_access: read
+    dq_results_access: read
+    note: Agents may write to governance artifacts (glossary, issue log) as part of their defined function.
+
+  - role: data_engineer
+    description: Read/write access to raw and processed schemas. No write access to governance policy files.
+    database_access: read-write (raw schema); read-write (processed schema)
+    governance_access: read
+    dq_results_access: read-write (run DQ controls and write results)
+
+domain_access:
+  # All USAspending fields in this control plane are PUBLIC classification.
+  # No field-level access restrictions apply in Phase 0.
+  # Access restrictions would apply if Confidential or Restricted fields were introduced.
+  party_master: read for data_analyst and above
+  operational_unit: read for data_analyst and above
+  financial_ledger: read for data_analyst and above
+  org_hierarchy: read for data_analyst and above
+  reference_data: read for data_analyst and above
+  geography: read for data_analyst and above
+
+external_access:
+  usaspending_api:
+    type: read-only HTTP
+    authentication: none (public API)
+    note: Do not write to or authenticate against USAspending; pull-only access.
+  sam_gov:
+    type: not_connected_in_phase_0
+    note: SAM.gov verification is a Phase 1 item.

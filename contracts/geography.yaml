@@ -1,0 +1,97 @@
+# Data Contract: Geography (Place of Performance)
+# Nicholas Hidalgo
+# Source: USAspending.gov — VA FY2023 contracts
+
+contract_version: "0.1.0"
+domain: geography
+status: active
+owner_role: data_owner
+steward_role: data_steward
+last_reviewed: "2026-06-01"
+next_review: "2026-09-01"
+
+source:
+  system: USAspending.gov
+  endpoint: "POST https://api.usaspending.gov/api/v2/bulk_download/awards/"
+  source_proof: "https://api.usaspending.gov/docs/endpoints"
+  file_format: csv
+  license: Public Domain (U.S. Government Works)
+
+grain:
+  description: >
+    Geography is embedded in the award record at the place of performance address grain.
+    Controls apply at the award-row grain. One place of performance per award.
+  primary_keys:
+    - contract_award_unique_key
+
+required_fields:
+  - name: primary_place_of_performance_country_code
+    type: varchar(3)
+    description: ISO 3166-1 alpha-3 country code for primary place of performance. "USA" for domestic awards.
+    nullable: false
+    pii: false
+    classification: public
+    format: "^[A-Z]{3}$"
+  - name: primary_place_of_performance_country_name
+    type: text
+    description: Country name.
+    nullable: true
+    pii: false
+    classification: public
+
+optional_fields:
+  - name: primary_place_of_performance_state_code
+    type: varchar(2)
+    description: Two-letter US state abbreviation. Required when country = USA.
+    nullable: true
+    pii: false
+    classification: public
+    format: "^[A-Z]{2}$"
+  - name: primary_place_of_performance_state_name
+    type: text
+    description: Full state name.
+    nullable: true
+    pii: false
+    classification: public
+  - name: primary_place_of_performance_city_name
+    type: text
+    description: City name.
+    nullable: true
+    pii: false
+    classification: public
+  - name: primary_place_of_performance_zip_4
+    type: varchar(9)
+    description: ZIP+4 code (without hyphen).
+    nullable: true
+    pii: false
+    classification: public
+  - name: primary_place_of_performance_county_code
+    type: varchar(3)
+    description: FIPS county code (3 digits).
+    nullable: true
+    pii: false
+    classification: public
+  - name: primary_place_of_performance_county_name
+    type: text
+    description: County name.
+    nullable: true
+    pii: false
+    classification: public
+  - name: primary_place_of_performance_congressional_district
+    type: varchar(2)
+    description: Congressional district number within the state.
+    nullable: true
+    pii: false
+    classification: public
+
+known_limitations:
+  - Place of performance reflects the primary performance location as reported; multi-site awards use a single location.
+  - International contract awards (country != USA) may have minimal location detail.
+  - ZIP code and congressional district data may be stale if not updated with modifications.
+  - Recipient mailing address (recipient_location) is a separate geography from place of performance.
+
+quality_thresholds:
+  country_code_null_rate_max: 0.001
+  country_code_invalid_rate_max: 0.001
+  domestic_missing_state_rate_max: 0.005
+  state_code_nonconforming_rate_max: 0.001

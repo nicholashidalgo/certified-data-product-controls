@@ -1,0 +1,78 @@
+# Data Contract: Party Master (Recipients)
+# Nicholas Hidalgo
+# Source: USAspending.gov — VA FY2023 contracts
+
+contract_version: "0.1.0"
+domain: party_master
+status: active
+owner_role: data_owner
+steward_role: data_steward
+last_reviewed: "2026-06-01"
+next_review: "2026-09-01"
+
+source:
+  system: USAspending.gov
+  endpoint: "POST https://api.usaspending.gov/api/v2/bulk_download/awards/"
+  source_proof: "https://api.usaspending.gov/docs/endpoints"
+  file_format: csv
+  license: Public Domain (U.S. Government Works)
+
+grain:
+  description: One row per unique recipient (UEI) observed in the VA FY2023 contracts slice.
+  primary_keys:
+    - recipient_uei
+
+required_fields:
+  - name: recipient_uei
+    type: varchar(12)
+    description: SAM.gov Universal Entity Identifier — 12 alphanumeric characters.
+    nullable: false
+    pii: false
+    classification: public
+  - name: recipient_name
+    type: text
+    description: Legal name of the prime recipient organization.
+    nullable: false
+    pii: false
+    classification: public
+  - name: recipient_duns
+    type: varchar(9)
+    description: Legacy DUNS number (deprecated April 2022 — retained for backward linkage).
+    nullable: true
+    pii: false
+    classification: public
+
+optional_fields:
+  - name: recipient_name_raw
+    type: text
+    description: Unmodified recipient name as submitted to the source system.
+    nullable: true
+    pii: false
+    classification: public
+  - name: recipient_parent_uei
+    type: varchar(12)
+    description: UEI of the parent/ultimate parent entity.
+    nullable: true
+    pii: false
+    classification: public
+  - name: recipient_parent_name
+    type: text
+    description: Name of the parent entity.
+    nullable: true
+    pii: false
+    classification: public
+
+refresh_expectation:
+  type: snapshot
+  cadence: one-time for Phase 0; refreshable on demand via loader
+  sla_days: N/A (pinned snapshot)
+
+known_limitations:
+  - UEI field was mandatory beginning April 4, 2022; any legacy awards pre-2022 may lack UEI.
+  - Recipient names are not normalized; spelling variants exist for the same legal entity.
+  - Parent UEI linkage completeness depends on SAM.gov registration data at time of award.
+
+quality_thresholds:
+  uei_null_rate_max: 0.0
+  uei_format_nonconforming_max: 0.005
+  name_null_rate_max: 0.001

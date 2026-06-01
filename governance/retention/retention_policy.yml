@@ -1,0 +1,68 @@
+# Data Retention and Lifecycle Policy
+# Nicholas Hidalgo
+
+version: "0.1.0"
+last_updated: "2026-06-01"
+
+policy_statement: >
+  Data retained by this control plane must comply with the Federal Records Act and
+  applicable OMB guidance. USAspending award data is public domain; retention decisions
+  here govern operational copies and derived artifacts, not the upstream source.
+
+domains:
+
+  - domain: party_master
+    raw_retention: 7 years from pull date
+    processed_retention: 7 years from processing date
+    reason: Matches federal vendor management record-keeping norms; UEI linkage required for audit trail.
+    archival_method: compressed CSV in object storage
+    deletion_process: manual review and approval required
+
+  - domain: operational_unit
+    raw_retention: 7 years from pull date
+    processed_retention: 7 years from processing date
+    reason: Federal contracts are subject to FAR record retention requirements (generally 6 years, 3 months).
+    archival_method: compressed CSV in object storage
+    deletion_process: manual review and approval required
+
+  - domain: financial_ledger
+    raw_retention: 7 years from pull date
+    processed_retention: 7 years from processing date
+    reason: Financial records subject to OMB A-123 and federal accounting standards; 7 years for audit purposes.
+    archival_method: compressed CSV + PostgreSQL backup
+    deletion_process: data_owner approval required
+
+  - domain: org_hierarchy
+    raw_retention: 7 years from pull date
+    processed_retention: 7 years from processing date
+    reason: Agency code history required for longitudinal analysis and reconciliation.
+    archival_method: compressed CSV in object storage
+    deletion_process: manual review and approval required
+
+  - domain: reference_data
+    raw_retention: perpetual (reference codes are stable versioned lookups)
+    processed_retention: perpetual
+    reason: NAICS, PSC, and agency reference codes must be retained for historical award resolution.
+    archival_method: YAML/CSV in version control
+    deletion_process: stewardship forum approval required
+
+  - domain: geography
+    raw_retention: 7 years from pull date
+    processed_retention: 7 years from processing date
+    reason: Geographic data follows the same retention as the award records it annotates.
+    archival_method: compressed CSV in object storage
+    deletion_process: manual review and approval required
+
+derived_artifacts:
+  dq_results:
+    retention: 3 years
+    reason: Control evidence must be retained for audit and trend analysis.
+  audit_log:
+    retention: 7 years
+    reason: Tamper-evident audit trail supports regulatory and legal requirements.
+  governance_issue_log:
+    retention: 7 years
+    reason: Issue history required for governance program assessments.
+  reports:
+    retention: 3 years
+    reason: CIO briefings and AI readiness reports support executive accountability.

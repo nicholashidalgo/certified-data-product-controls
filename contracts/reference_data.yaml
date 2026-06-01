@@ -1,0 +1,70 @@
+# Data Contract: Reference Data (NAICS, PSC, Assistance Listing, Agency Codes, FIPS)
+# Nicholas Hidalgo
+# Source: USAspending.gov — VA FY2023 contracts
+
+contract_version: "0.1.0"
+domain: reference_data
+status: active
+owner_role: data_owner
+steward_role: data_steward
+last_reviewed: "2026-06-01"
+next_review: "2026-09-01"
+
+source:
+  system: USAspending.gov
+  endpoint: "POST https://api.usaspending.gov/api/v2/bulk_download/awards/"
+  source_proof: "https://api.usaspending.gov/docs/endpoints"
+  file_format: csv
+  license: Public Domain (U.S. Government Works)
+
+grain:
+  description: >
+    Reference data codes are embedded in award records (not separate lookup tables in Phase 0).
+    Controls apply at the award-row grain. Separate reference dimension tables are a Phase 1 item.
+  primary_keys:
+    - contract_award_unique_key
+
+required_fields:
+  - name: naics_code
+    type: varchar(6)
+    description: >
+      North American Industry Classification System code — 6 digits.
+      Required on all contract awards.
+    nullable: false
+    pii: false
+    classification: public
+    format: "^[0-9]{6}$"
+  - name: naics_description
+    type: text
+    description: NAICS code textual description.
+    nullable: true
+    pii: false
+    classification: public
+  - name: product_or_service_code
+    type: varchar(4)
+    description: >
+      Federal Supply Classification / Product or Service Code — 4-character code
+      identifying the product or service procured.
+    nullable: false
+    pii: false
+    classification: public
+
+optional_fields:
+  - name: product_or_service_code_description
+    type: text
+    description: PSC textual description.
+    nullable: true
+    pii: false
+    classification: public
+
+known_limitations:
+  - NAICS codes are as reported by the awarding agency; they are not independently validated in Phase 0.
+  - PSC codes are maintained by the General Services Administration; the full reference list is not loaded in Phase 0.
+  - Assistance Listing (CFDA) codes apply to grant awards only and are not present in contract award records.
+  - FIPS state and county codes are embedded in the geography domain, not in this reference data domain.
+
+quality_thresholds:
+  naics_null_rate_max: 0.01
+  naics_format_invalid_rate_max: 0.005
+  psc_null_rate_max: 0.01
+  naics_psc_mixed_presence_rate_max: 0.01

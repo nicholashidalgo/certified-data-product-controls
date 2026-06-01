@@ -1,0 +1,159 @@
+# Data Classification Policy
+# Nicholas Hidalgo
+# Defines classification tiers, PII handling, and per-field classifications for all domains.
+
+version: "0.1.0"
+last_updated: "2026-06-01"
+
+tiers:
+  - tier: public
+    label: PUBLIC
+    description: >
+      Data that is or can be made publicly available without restriction.
+      USAspending.gov data is U.S. Government public domain. No access controls required.
+    handling: No restrictions on sharing, storage, or use in AI/analytics.
+
+  - tier: internal
+    label: INTERNAL
+    description: >
+      Data used internally that is not intended for public release but contains no
+      sensitive personal or financial information. Governance metadata, operational configs.
+    handling: Do not publish externally. Read access for authorized staff only.
+
+  - tier: confidential
+    label: CONFIDENTIAL
+    description: >
+      Sensitive business or operational data that could cause material harm if disclosed.
+      Not present in Phase 0 USAspending data.
+    handling: Encrypted at rest and in transit. Named access list required.
+
+  - tier: restricted
+    label: RESTRICTED
+    description: >
+      Highly sensitive data subject to regulatory controls (PII, CUI, FISMA).
+      Not present in Phase 0 USAspending public data.
+    handling: Encrypted at rest and in transit. MFA required. Audit logging mandatory.
+
+pii_policy:
+  definition: >
+    Personally Identifiable Information (PII) is any information that can be used to
+    identify a specific natural person, alone or in combination with other information.
+    USAspending award data identifies organizations, not natural persons, and is therefore
+    not PII under OMB M-07-16. Individual officers named in contracts would be PII.
+  pii_fields_in_dataset: none_identified_in_phase_0
+  pii_review_required_before_ai_use: true
+
+field_classifications:
+
+  party_master:
+    - field: recipient_uei
+      classification: public
+      pii: false
+    - field: recipient_name
+      classification: public
+      pii: false
+    - field: recipient_duns
+      classification: public
+      pii: false
+    - field: recipient_parent_uei
+      classification: public
+      pii: false
+    - field: recipient_parent_name
+      classification: public
+      pii: false
+
+  operational_unit:
+    - field: contract_award_unique_key
+      classification: public
+      pii: false
+    - field: award_id_piid
+      classification: public
+      pii: false
+    - field: contract_award_type
+      classification: public
+      pii: false
+    - field: total_obligated_amount
+      classification: public
+      pii: false
+    - field: award_description
+      classification: public
+      pii: false
+      note: Free text; reviewed for inadvertent PII before bulk export.
+
+  financial_ledger:
+    - field: contract_award_unique_key
+      classification: public
+      pii: false
+    - field: award_base_action_date
+      classification: public
+      pii: false
+    - field: total_obligated_amount
+      classification: public
+      pii: false
+    - field: total_outlayed_amount
+      classification: public
+      pii: false
+    - field: period_of_performance_start_date
+      classification: public
+      pii: false
+    - field: period_of_performance_current_end_date
+      classification: public
+      pii: false
+
+  org_hierarchy:
+    - field: awarding_agency_code
+      classification: public
+      pii: false
+    - field: awarding_agency_name
+      classification: public
+      pii: false
+    - field: awarding_sub_agency_code
+      classification: public
+      pii: false
+    - field: awarding_sub_agency_name
+      classification: public
+      pii: false
+    - field: awarding_office_code
+      classification: public
+      pii: false
+    - field: awarding_office_name
+      classification: public
+      pii: false
+
+  reference_data:
+    - field: naics_code
+      classification: public
+      pii: false
+    - field: naics_description
+      classification: public
+      pii: false
+    - field: product_or_service_code
+      classification: public
+      pii: false
+    - field: product_or_service_code_description
+      classification: public
+      pii: false
+
+  geography:
+    - field: primary_place_of_performance_country_code
+      classification: public
+      pii: false
+    - field: primary_place_of_performance_country_name
+      classification: public
+      pii: false
+    - field: primary_place_of_performance_state_code
+      classification: public
+      pii: false
+    - field: primary_place_of_performance_city_name
+      classification: public
+      pii: false
+    - field: primary_place_of_performance_zip_4
+      classification: public
+      pii: false
+      note: ZIP codes identify service areas, not individuals — public for organizational recipients.
+    - field: primary_place_of_performance_county_code
+      classification: public
+      pii: false
+    - field: primary_place_of_performance_congressional_district
+      classification: public
+      pii: false

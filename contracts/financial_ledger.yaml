@@ -1,0 +1,84 @@
+# Data Contract: Financial Ledger (Award Transactions and Obligations)
+# Nicholas Hidalgo
+# Source: USAspending.gov — VA FY2023 contracts
+
+contract_version: "0.1.0"
+domain: financial_ledger
+status: active
+owner_role: data_owner
+steward_role: data_steward
+last_reviewed: "2026-06-01"
+next_review: "2026-09-01"
+
+source:
+  system: USAspending.gov
+  endpoint: "POST https://api.usaspending.gov/api/v2/bulk_download/awards/"
+  source_proof: "https://api.usaspending.gov/docs/endpoints"
+  file_format: csv
+  license: Public Domain (U.S. Government Works)
+
+grain:
+  description: >
+    One row per prime contract award summary. This is the award-level financial grain —
+    total_obligated_amount aggregates all modifications. For transaction-level
+    (modification-by-modification) grain, a separate transaction loader would be required
+    (not in Phase 0 scope).
+  primary_keys:
+    - contract_award_unique_key
+
+required_fields:
+  - name: contract_award_unique_key
+    type: text
+    description: System-generated unique key — serves as the transaction identifier at award-summary grain.
+    nullable: false
+    pii: false
+    classification: public
+  - name: award_base_action_date
+    type: date
+    description: Date of the first action (base award) — determines fiscal year assignment.
+    nullable: false
+    pii: false
+    classification: public
+  - name: total_obligated_amount
+    type: numeric
+    description: Sum of all obligated amounts across all modifications. May be negative (deobligation).
+    nullable: false
+    pii: false
+    classification: public
+  - name: total_outlayed_amount
+    type: numeric
+    description: Total amount actually disbursed to the recipient.
+    nullable: true
+    pii: false
+    classification: public
+
+optional_fields:
+  - name: period_of_performance_start_date
+    type: date
+    description: Performance start date.
+    nullable: true
+    pii: false
+    classification: public
+  - name: period_of_performance_current_end_date
+    type: date
+    description: Current end date — updated with each modification.
+    nullable: true
+    pii: false
+    classification: public
+
+refresh_expectation:
+  type: snapshot
+  cadence: one-time for Phase 0; refreshable on demand via loader
+  sla_days: N/A (pinned snapshot)
+
+known_limitations:
+  - Total obligated amount is cumulative as of pull date, not a point-in-time FY2023 value.
+  - Negative obligation amounts are valid (deobligations) and must not be treated as errors.
+  - The award-summary grain does not support modification-level audit trails in Phase 0.
+  - Outlay data may lag obligation data by weeks in the source system.
+
+quality_thresholds:
+  transaction_id_null_rate_max: 0.0
+  action_date_null_rate_max: 0.0
+  obligation_outlier_rate_max: 0.001
+  date_inversion_rate_max: 0.001

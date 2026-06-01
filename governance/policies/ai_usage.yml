@@ -1,0 +1,96 @@
+# AI Usage Policy
+# Nicholas Hidalgo
+# Defines approved and restricted AI use cases per domain, mapped to NIST AI RMF functions.
+
+version: "0.1.0"
+last_updated: "2026-06-01"
+
+policy_statement: >
+  AI and machine learning use of data in this control plane requires explicit approval
+  per domain. No model training may proceed on data that has not passed an AI readiness
+  review. Synthetic data is prohibited in all AI training sets derived from this control plane.
+  All AI use cases must be documented here before model development begins.
+
+nist_ai_rmf_alignment:
+  govern: This policy establishes AI use boundaries and accountability.
+  map: Lineage maps document the origin of data used in AI.
+  measure: DQ thresholds (governance/policies/data_quality.yml) define minimum quality for AI readiness.
+  respond: Issues discovered during AI use are logged to issues/governance_issue_log.csv.
+
+approved_use_cases:
+
+  - domain: party_master
+    use_case: Recipient deduplication and entity resolution
+    description: Use UEI and recipient name to identify duplicate or related vendor entities.
+    data_requirements: [recipient_uei, recipient_name, recipient_parent_uei]
+    ai_readiness_required: true
+    pii_review_required: false
+    approved: pending_ai_readiness_review
+
+  - domain: operational_unit
+    use_case: Contract award classification
+    description: Classify awards by size, type, and recipient category for portfolio analysis.
+    data_requirements: [contract_award_unique_key, contract_award_type, total_obligated_amount, naics_code]
+    ai_readiness_required: true
+    pii_review_required: false
+    approved: pending_ai_readiness_review
+
+  - domain: financial_ledger
+    use_case: Obligation forecasting
+    description: Time-series models to forecast future obligation levels by agency and period.
+    data_requirements: [total_obligated_amount, award_base_action_date, period_of_performance_current_end_date]
+    ai_readiness_required: true
+    pii_review_required: false
+    approved: pending_ai_readiness_review
+
+  - domain: reference_data
+    use_case: Spend category analysis
+    description: Cluster awards by NAICS and PSC code for spend category management.
+    data_requirements: [naics_code, product_or_service_code, total_obligated_amount]
+    ai_readiness_required: true
+    pii_review_required: false
+    approved: pending_ai_readiness_review
+
+  - domain: geography
+    use_case: Geographic spend distribution analysis
+    description: Map VA contract spending by state, county, and congressional district.
+    data_requirements: [primary_place_of_performance_state_code, primary_place_of_performance_county_code, total_obligated_amount]
+    ai_readiness_required: true
+    pii_review_required: false
+    approved: pending_ai_readiness_review
+
+restricted_use_cases:
+
+  - use_case: Training data for automated procurement decisions
+    reason: >
+      Automated award or vendor selection using AI introduces accountability and fairness risks
+      that require explicit legal review and NIST AI RMF MAP/MEASURE evidence before use.
+    applies_to: all_domains
+    waiver_path: governance_council_approval_required
+
+  - use_case: Recipient creditworthiness or risk scoring
+    reason: >
+      Scoring individual entities for financial risk using public award data could produce
+      biased outputs and cause harm. Requires fairness review and legal sign-off.
+    applies_to: party_master
+    waiver_path: governance_council_approval_required
+
+  - use_case: Use of synthetic data in place of real award data
+    reason: >
+      Synthetic data is prohibited throughout this control plane. Any model trained on
+      synthetic rows instead of real USAspending data violates the standing rules.
+    applies_to: all_domains
+    waiver_path: not_permitted
+
+  - use_case: PII extraction from award description fields
+    reason: >
+      Award description (free text) may inadvertently contain names of contracting officers
+      or other individuals. Extracting PII from this field is prohibited without legal review.
+    applies_to: operational_unit
+    waiver_path: legal_review_required
+
+minimum_dq_thresholds_for_ai:
+  completeness_rate_min: 99.0
+  validity_rate_min: 99.5
+  uniqueness_rate_min: 100.0
+  source: governance/policies/data_quality.yml

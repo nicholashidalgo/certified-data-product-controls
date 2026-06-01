@@ -1,0 +1,392 @@
+# Control Library — machine-readable DQ control register
+# Nicholas Hidalgo
+# Source of truth for all data quality controls in this control plane.
+# Every rule_ref points to a SQL file under reference-implementation/sql/.
+
+version: "0.1.0"
+source: USAspending.gov — VA FY2023 contracts
+
+controls:
+
+  # ── PARTY MASTER ────────────────────────────────────────────────────────────
+
+  - id: PM-C-001
+    name: recipient_uei_completeness
+    domain: party_master
+    dimension: completeness
+    severity: high
+    owner_role: data_steward
+    rule_ref: reference-implementation/sql/party/pm_c_001_uei_completeness.sql
+    description: >
+      Every prime award recipient row must have a non-null UEI. UEI replaced DUNS
+      as the universal entity identifier in April 2022; any null UEI in FY2023 data
+      is a collection or load failure.
+    threshold:
+      metric: null_rate
+      operator: lte
+      value: 0.0
+
+  - id: PM-V-001
+    name: recipient_uei_format
+    domain: party_master
+    dimension: conformity
+    severity: high
+    owner_role: data_steward
+    rule_ref: reference-implementation/sql/party/pm_v_001_uei_format.sql
+    description: >
+      Recipient UEI must be exactly 12 alphanumeric characters (SAM.gov format).
+      Values that do not match the pattern indicate malformed UEIs.
+    threshold:
+      metric: nonconforming_rate
+      operator: lte
+      value: 0.005
+
+  - id: PM-U-001
+    name: recipient_uei_uniqueness
+    domain: party_master
+    dimension: uniqueness
+    severity: medium
+    owner_role: data_steward
+    rule_ref: reference-implementation/sql/party/pm_u_001_uei_uniqueness.sql
+    description: >
+      Within the party master grain (one row per UEI), recipient_uei must be unique.
+      Duplicates indicate a load or deduplication failure.
+    threshold:
+      metric: duplicate_rate
+      operator: lte
+      value: 0.0
+
+  - id: PM-C-002
+    name: recipient_name_completeness
+    domain: party_master
+    dimension: completeness
+    severity: medium
+    owner_role: data_steward
+    rule_ref: reference-implementation/sql/party/pm_c_002_recipient_name.sql
+    description: >
+      Recipient name must be non-null and non-empty for all party master records.
+    threshold:
+      metric: null_rate
+      operator: lte
+      value: 0.001
+
+  # ── OPERATIONAL UNIT (PRIME AWARDS) ─────────────────────────────────────────
+
+  - id: OU-C-001
+    name: award_id_completeness
+    domain: operational_unit
+    dimension: completeness
+    severity: high
+    owner_role: data_steward
+    rule_ref: reference-implementation/sql/operational_unit/ou_c_001_award_id.sql
+    description: >
+      Every prime award must have a non-null generated_unique_award_id. This is the
+      stable system key for all cross-table joins and deduplication.
+    threshold:
+      metric: null_rate
+      operator: lte
+      value: 0.0
+
+  - id: OU-C-002
+    name: piid_completeness
+    domain: operational_unit
+    dimension: completeness
+    severity: high
+    owner_role: data_steward
+    rule_ref: reference-implementation/sql/operational_unit/ou_c_002_piid.sql
+    description: >
+      Every contract award must have a non-null PIID (Procurement Instrument Identifier).
+      Null PIID indicates a data collection failure for a contract record.
+    threshold:
+      metric: null_rate
+      operator: lte
+      value: 0.0
+
+  - id: OU-U-001
+    name: award_id_uniqueness
+    domain: operational_unit
+    dimension: uniqueness
+    severity: high
+    owner_role: data_steward
+    rule_ref: reference-implementation/sql/operational_unit/ou_u_001_award_uniqueness.sql
+    description: >
+      generated_unique_award_id must be unique across the prime awards table.
+      Duplicates cause double-counting in all downstream aggregations.
+    threshold:
+      metric: duplicate_rate
+      operator: lte
+      value: 0.0
+
+  - id: OU-V-001
+    name: award_type_validity
+    domain: operational_unit
+    dimension: validity
+    severity: high
+    owner_role: data_steward
+    rule_ref: reference-implementation/sql/operational_unit/ou_v_001_award_type.sql
+    description: >
+      Contract award type must be one of the accepted FPDS type codes: A, B, C, D.
+      Values outside this set indicate a filter failure or data corruption.
+    threshold:
+      metric: invalid_rate
+      operator: lte
+      value: 0.0
+
+  - id: OU-C-003
+    name: total_obligation_completeness
+    domain: operational_unit
+    dimension: completeness
+    severity: medium
+    owner_role: data_steward
+    rule_ref: reference-implementation/sql/operational_unit/ou_c_003_obligation.sql
+    description: >
+      Total obligated amount must be non-null for all prime award records.
+    threshold:
+      metric: null_rate
+      operator: lte
+      value: 0.001
+
+  # ── FINANCIAL LEDGER (AWARD TRANSACTIONS) ───────────────────────────────────
+
+  - id: FL-C-001
+    name: transaction_id_completeness
+    domain: financial_ledger
+    dimension: completeness
+    severity: high
+    owner_role: data_steward
+    rule_ref: reference-implementation/sql/financial_ledger/fl_c_001_transaction_id.sql
+    description: >
+      Every transaction record must have a non-null transaction unique key.
+    threshold:
+      metric: null_rate
+      operator: lte
+      value: 0.0
+
+  - id: FL-V-001
+    name: obligation_amount_validity
+    domain: financial_ledger
+    dimension: validity
+    severity: high
+    owner_role: data_steward
+    rule_ref: reference-implementation/sql/financial_ledger/fl_v_001_obligation_validity.sql
+    description: >
+      Federal transaction obligation amounts may be positive (new obligation),
+      negative (deobligation), or zero (modification with no dollar change).
+      Values outside the range -10B to +10B are outliers warranting investigation.
+    threshold:
+      metric: outlier_rate
+      operator: lte
+      value: 0.001
+
+  - id: FL-C-001b
+    name: action_date_completeness
+    domain: financial_ledger
+    dimension: completeness
+    severity: high
+    owner_role: data_steward
+    rule_ref: reference-implementation/sql/financial_ledger/fl_c_001b_action_date.sql
+    description: >
+      Every transaction must have a non-null action date. Action date determines
+      fiscal year assignment and is required for all time-series analysis.
+    threshold:
+      metric: null_rate
+      operator: lte
+      value: 0.0
+
+  - id: FL-CON-001
+    name: date_period_consistency
+    domain: financial_ledger
+    dimension: consistency
+    severity: medium
+    owner_role: data_steward
+    rule_ref: reference-implementation/sql/financial_ledger/fl_con_001_date_period.sql
+    description: >
+      Period of performance end date must be >= start date on all award records.
+      Inversions indicate data entry errors in the source system.
+    threshold:
+      metric: inconsistent_rate
+      operator: lte
+      value: 0.001
+
+  - id: FL-T-001
+    name: data_timeliness
+    domain: financial_ledger
+    dimension: timeliness
+    severity: medium
+    owner_role: data_steward
+    rule_ref: reference-implementation/sql/financial_ledger/fl_t_001_timeliness.sql
+    description: >
+      The most recent action date in the financial ledger must be within 60 days
+      of the current date for a live dataset. For a pinned FY2023 snapshot, this
+      control reports the age of the snapshot rather than enforcing a threshold.
+    threshold:
+      metric: max_data_age_days
+      operator: lte
+      value: 60
+
+  # ── ORGANIZATIONAL HIERARCHY ────────────────────────────────────────────────
+
+  - id: OH-C-001
+    name: awarding_agency_completeness
+    domain: org_hierarchy
+    dimension: completeness
+    severity: high
+    owner_role: data_steward
+    rule_ref: reference-implementation/sql/org_hierarchy/oh_c_001_agency.sql
+    description: >
+      Every award must have a non-null awarding agency code and name.
+    threshold:
+      metric: null_rate
+      operator: lte
+      value: 0.0
+
+  - id: OH-V-001
+    name: awarding_agency_code_validity
+    domain: org_hierarchy
+    dimension: validity
+    severity: high
+    owner_role: data_steward
+    rule_ref: reference-implementation/sql/org_hierarchy/oh_v_001_agency_code.sql
+    description: >
+      Awarding agency toptier code for VA contracts must equal "036".
+      Any other value indicates a filter failure in the loader.
+    threshold:
+      metric: invalid_rate
+      operator: lte
+      value: 0.0
+
+  - id: OH-I-001
+    name: subagency_parent_integrity
+    domain: org_hierarchy
+    dimension: integrity
+    severity: medium
+    owner_role: data_steward
+    rule_ref: reference-implementation/sql/org_hierarchy/oh_i_001_subagency.sql
+    description: >
+      Every awarding sub-agency code must resolve to a valid parent toptier agency.
+      Orphan sub-agency codes indicate a reference data gap.
+    threshold:
+      metric: orphan_rate
+      operator: lte
+      value: 0.001
+
+  # ── REFERENCE DATA ──────────────────────────────────────────────────────────
+
+  - id: RD-C-001
+    name: naics_completeness
+    domain: reference_data
+    dimension: completeness
+    severity: medium
+    owner_role: data_steward
+    rule_ref: reference-implementation/sql/reference_data/rd_c_001_naics.sql
+    description: >
+      NAICS code should be present on all contract award records. Null NAICS
+      reduces the usability of the dataset for industry-level analysis.
+    threshold:
+      metric: null_rate
+      operator: lte
+      value: 0.01
+
+  - id: RD-V-001
+    name: naics_code_validity
+    domain: reference_data
+    dimension: validity
+    severity: medium
+    owner_role: data_steward
+    rule_ref: reference-implementation/sql/reference_data/rd_v_001_naics_validity.sql
+    description: >
+      NAICS codes must be 6 digits. Codes of wrong length indicate truncation
+      or format corruption.
+    threshold:
+      metric: invalid_rate
+      operator: lte
+      value: 0.005
+
+  - id: RD-C-002
+    name: psc_completeness
+    domain: reference_data
+    dimension: completeness
+    severity: medium
+    owner_role: data_steward
+    rule_ref: reference-implementation/sql/reference_data/rd_c_002_psc.sql
+    description: >
+      Product or Service Code (PSC) must be non-null on all contract records.
+    threshold:
+      metric: null_rate
+      operator: lte
+      value: 0.01
+
+  - id: RD-CON-001
+    name: naics_psc_consistency
+    domain: reference_data
+    dimension: consistency
+    severity: low
+    owner_role: data_steward
+    rule_ref: reference-implementation/sql/reference_data/rd_con_001_naics_psc.sql
+    description: >
+      NAICS code and PSC code should both be present or both absent on a record.
+      Mixed presence (one null, one not) indicates an inconsistency in source data.
+    threshold:
+      metric: inconsistent_rate
+      operator: lte
+      value: 0.01
+
+  # ── GEOGRAPHY ───────────────────────────────────────────────────────────────
+
+  - id: GEO-C-001
+    name: pop_country_completeness
+    domain: geography
+    dimension: completeness
+    severity: medium
+    owner_role: data_steward
+    rule_ref: reference-implementation/sql/geography/geo_c_001_pop_country.sql
+    description: >
+      Place of performance country code must be non-null for all award records.
+    threshold:
+      metric: null_rate
+      operator: lte
+      value: 0.001
+
+  - id: GEO-V-001
+    name: pop_country_code_validity
+    domain: geography
+    dimension: validity
+    severity: medium
+    owner_role: data_steward
+    rule_ref: reference-implementation/sql/geography/geo_v_001_country_code.sql
+    description: >
+      Place of performance country code must be a valid ISO 3166-1 alpha-3 code.
+      "USA" is the dominant value for domestic VA contracts.
+    threshold:
+      metric: invalid_rate
+      operator: lte
+      value: 0.001
+
+  - id: GEO-CON-001
+    name: pop_state_country_consistency
+    domain: geography
+    dimension: consistency
+    severity: low
+    owner_role: data_steward
+    rule_ref: reference-implementation/sql/geography/geo_con_001_state_country.sql
+    description: >
+      If place of performance country is "USA", state code must be non-null.
+      Domestic awards missing a state code indicate an incomplete address record.
+    threshold:
+      metric: inconsistent_rate
+      operator: lte
+      value: 0.005
+
+  - id: GEO-CONF-001
+    name: pop_state_code_conformity
+    domain: geography
+    dimension: conformity
+    severity: low
+    owner_role: data_steward
+    rule_ref: reference-implementation/sql/geography/geo_conf_001_state_code.sql
+    description: >
+      US state codes must be 2-letter uppercase abbreviations (e.g., CA, TX, VA).
+    threshold:
+      metric: nonconforming_rate
+      operator: lte
+      value: 0.001

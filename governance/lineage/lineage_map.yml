@@ -1,0 +1,167 @@
+# Data Lineage Map
+# Nicholas Hidalgo
+# Source-to-consumer lineage for all six domains in the VA FY2023 contracts reference implementation.
+
+version: "0.1.0"
+last_updated: "2026-06-01"
+
+lineage:
+
+  - domain: party_master
+    description: Recipient identity data — UEI, name, parent entity.
+    stages:
+      - stage: source
+        system: USAspending.gov
+        endpoint: "POST https://api.usaspending.gov/api/v2/bulk_download/awards/"
+        fields: [recipient_uei, recipient_name, recipient_duns, recipient_parent_uei, recipient_parent_name]
+        pull_method: bulk_download_csv
+        format: csv
+      - stage: raw
+        path: reference-implementation/data/raw/va_fy2023_contracts.csv
+        table: raw.va_fy2023_contracts
+        transformations: none (load as-is)
+        load_tool: ingest/loader.py
+      - stage: governed
+        table: governed.party_master
+        transformations:
+          - deduplicate on recipient_uei
+          - trim whitespace from recipient_name
+        dbt_model: reference-implementation/dbt/models/governed/party_master.sql
+        status: phase_1
+      - stage: consumer
+        description: Vendor analysis dashboards, AI readiness assessment inputs
+        delivery: Cloudflare Pages (future phase)
+        status: phase_2
+
+  - domain: operational_unit
+    description: Prime award records — PIID, type, obligation, recipient linkage.
+    stages:
+      - stage: source
+        system: USAspending.gov
+        endpoint: "POST https://api.usaspending.gov/api/v2/bulk_download/awards/"
+        fields: [contract_award_unique_key, award_id_piid, contract_award_type, total_obligated_amount, recipient_uei, recipient_name]
+        pull_method: bulk_download_csv
+        format: csv
+      - stage: raw
+        path: reference-implementation/data/raw/va_fy2023_contracts.csv
+        table: raw.va_fy2023_contracts
+        transformations: none (load as-is)
+        load_tool: ingest/loader.py
+      - stage: governed
+        table: governed.prime_awards
+        transformations:
+          - cast total_obligated_amount to numeric
+          - validate award type against accepted codes
+          - join recipient UEI to party master
+        dbt_model: reference-implementation/dbt/models/governed/prime_awards.sql
+        status: phase_1
+      - stage: consumer
+        description: Portfolio analytics, obligation forecasting models
+        delivery: Cloudflare Pages (future phase)
+        status: phase_2
+
+  - domain: financial_ledger
+    description: Award transactions, obligations, outlays, action dates.
+    stages:
+      - stage: source
+        system: USAspending.gov
+        endpoint: "POST https://api.usaspending.gov/api/v2/bulk_download/awards/"
+        fields: [contract_award_unique_key, award_base_action_date, total_obligated_amount, total_outlayed_amount, period_of_performance_start_date, period_of_performance_current_end_date]
+        pull_method: bulk_download_csv
+        format: csv
+      - stage: raw
+        path: reference-implementation/data/raw/va_fy2023_contracts.csv
+        table: raw.va_fy2023_contracts
+        transformations: none (load as-is)
+        load_tool: ingest/loader.py
+      - stage: governed
+        table: governed.financial_ledger
+        transformations:
+          - cast date fields to DATE type
+          - validate period consistency (end >= start)
+          - flag outlier obligation amounts
+        dbt_model: reference-implementation/dbt/models/governed/financial_ledger.sql
+        status: phase_1
+      - stage: consumer
+        description: Financial reporting, obligation trend dashboards
+        delivery: Cloudflare Pages (future phase)
+        status: phase_2
+
+  - domain: org_hierarchy
+    description: Awarding and funding agency hierarchy.
+    stages:
+      - stage: source
+        system: USAspending.gov
+        endpoint: "POST https://api.usaspending.gov/api/v2/bulk_download/awards/"
+        fields: [awarding_agency_code, awarding_agency_name, awarding_sub_agency_code, awarding_sub_agency_name, awarding_office_code, awarding_office_name]
+        pull_method: bulk_download_csv
+        format: csv
+      - stage: raw
+        path: reference-implementation/data/raw/va_fy2023_contracts.csv
+        table: raw.va_fy2023_contracts
+        transformations: none (load as-is)
+        load_tool: ingest/loader.py
+      - stage: governed
+        table: governed.org_hierarchy
+        transformations:
+          - extract distinct agency/sub-agency combinations
+          - validate agency code against accepted values
+        dbt_model: reference-implementation/dbt/models/governed/org_hierarchy.sql
+        status: phase_1
+      - stage: consumer
+        description: Agency-level spend dashboards, organizational reporting
+        delivery: Cloudflare Pages (future phase)
+        status: phase_2
+
+  - domain: reference_data
+    description: NAICS, PSC, and other classification codes.
+    stages:
+      - stage: source
+        system: USAspending.gov
+        endpoint: "POST https://api.usaspending.gov/api/v2/bulk_download/awards/"
+        fields: [naics_code, naics_description, product_or_service_code, product_or_service_code_description]
+        pull_method: bulk_download_csv
+        format: csv
+      - stage: raw
+        path: reference-implementation/data/raw/va_fy2023_contracts.csv
+        table: raw.va_fy2023_contracts
+        transformations: none (load as-is)
+        load_tool: ingest/loader.py
+      - stage: governed
+        table: governed.reference_naics
+        transformations:
+          - extract distinct NAICS code + description pairs
+          - validate 6-digit format
+        dbt_model: reference-implementation/dbt/models/governed/reference_naics.sql
+        status: phase_1
+      - stage: consumer
+        description: Spend category analysis, industry classification dashboards
+        delivery: Cloudflare Pages (future phase)
+        status: phase_2
+
+  - domain: geography
+    description: Place of performance — country, state, city, ZIP, county.
+    stages:
+      - stage: source
+        system: USAspending.gov
+        endpoint: "POST https://api.usaspending.gov/api/v2/bulk_download/awards/"
+        fields: [primary_place_of_performance_country_code, primary_place_of_performance_country_name, primary_place_of_performance_state_code, primary_place_of_performance_city_name, primary_place_of_performance_zip_4, primary_place_of_performance_county_code]
+        pull_method: bulk_download_csv
+        format: csv
+      - stage: raw
+        path: reference-implementation/data/raw/va_fy2023_contracts.csv
+        table: raw.va_fy2023_contracts
+        transformations: none (load as-is)
+        load_tool: ingest/loader.py
+      - stage: governed
+        table: governed.geography
+        transformations:
+          - validate country code ISO 3166-1 alpha-3 format
+          - enforce state code presence for domestic awards
+          - standardize state code to 2-letter uppercase
+        dbt_model: reference-implementation/dbt/models/governed/geography.sql
+        status: phase_1
+      - stage: consumer
+        description: Geographic spend maps, VA facility proximity analysis
+        delivery: Cloudflare Pages (future phase)
+        status: phase_2

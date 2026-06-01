@@ -1,0 +1,104 @@
+# Critical Data Elements Register
+# Nicholas Hidalgo
+# CDEs drive elevated quality monitoring and are required for AI readiness sign-off.
+
+version: "0.1.0"
+last_updated: "2026-06-01"
+
+elements:
+
+  - id: CDE-001
+    name: recipient_uei
+    domain: party_master
+    definition: SAM.gov Universal Entity Identifier — the primary key for recipient identity.
+    classification: public
+    pii: false
+    owner_role: data_owner
+    steward_role: data_steward
+    rationale: Required for all vendor deduplication, sanctions screening, and AI model training involving recipient identity.
+    used_in_ai: true
+    controls: [PM-C-001, PM-V-001, PM-U-001]
+
+  - id: CDE-002
+    name: contract_award_unique_key
+    domain: operational_unit
+    definition: System-generated unique identifier for the prime award — the stable join key.
+    classification: public
+    pii: false
+    owner_role: data_owner
+    steward_role: data_steward
+    rationale: All cross-domain joins depend on this key. Null or duplicate keys break every downstream analysis.
+    used_in_ai: true
+    controls: [OU-C-001, OU-U-001]
+
+  - id: CDE-003
+    name: award_id_piid
+    domain: operational_unit
+    definition: Procurement Instrument Identifier — the human-readable contract number.
+    classification: public
+    pii: false
+    owner_role: data_owner
+    steward_role: data_steward
+    rationale: Required for audit trail, FPDS reconciliation, and regulatory reporting.
+    used_in_ai: false
+    controls: [OU-C-002]
+
+  - id: CDE-004
+    name: total_obligated_amount
+    domain: financial_ledger
+    definition: Cumulative federal dollars obligated to the award as of pull date.
+    classification: public
+    pii: false
+    owner_role: data_owner
+    steward_role: data_steward
+    rationale: The primary financial metric for all spending analysis, forecasting, and model training.
+    used_in_ai: true
+    controls: [OU-C-003, FL-V-001]
+
+  - id: CDE-005
+    name: award_base_action_date
+    domain: financial_ledger
+    definition: Date of the base (first) award action — determines fiscal year assignment.
+    classification: public
+    pii: false
+    owner_role: data_steward
+    steward_role: data_steward
+    rationale: Incorrect or null action dates cause misassignment to fiscal years and break time-series analysis.
+    used_in_ai: true
+    controls: [FL-C-001b]
+
+  - id: CDE-006
+    name: awarding_agency_code
+    domain: org_hierarchy
+    definition: Toptier agency 3-digit code — identifies the awarding federal department.
+    classification: public
+    pii: false
+    owner_role: data_owner
+    steward_role: data_steward
+    rationale: Required for agency-level rollups, budget attribution, and portfolio governance.
+    used_in_ai: true
+    controls: [OH-C-001, OH-V-001]
+
+  - id: CDE-007
+    name: naics_code
+    domain: reference_data
+    definition: NAICS 6-digit industry classification code for the procured goods or services.
+    classification: public
+    pii: false
+    owner_role: data_steward
+    steward_role: data_steward
+    rationale: Required for market segmentation, small business analysis, and spend category models.
+    used_in_ai: true
+    controls: [RD-C-001, RD-V-001]
+
+  - id: CDE-008
+    name: primary_place_of_performance_country_code
+    domain: geography
+    definition: ISO 3166-1 alpha-3 country code for where the contracted work is performed.
+    classification: public
+    pii: false
+    owner_role: data_steward
+    steward_role: data_steward
+    rationale: Required for geographic analysis, VA facility mapping, and logistics models.
+    used_in_ai: true
+    controls: [GEO-C-001, GEO-V-001]

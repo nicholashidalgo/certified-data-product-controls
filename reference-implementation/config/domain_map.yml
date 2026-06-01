@@ -1,0 +1,57 @@
+# Domain Map — USAspending VA FY2023 Contracts Reference Implementation
+# Nicholas Hidalgo
+
+version: "0.1.0"
+source: USAspending.gov
+
+snapshot_pin:
+  agency: Department of Veterans Affairs
+  agency_code: "036"
+  fiscal_year: 2023
+  date_range:
+    start: "2022-10-01"
+    end: "2023-09-30"
+  award_types: ["A", "B", "C", "D"]
+
+domains:
+  party_master:
+    usaspending_object: recipients
+    grain: recipient_uei
+    key_fields: [recipient_uei, recipient_name, recipient_duns]
+    raw_table: raw.va_fy2023_contracts
+    governed_table: governed.party_master
+
+  operational_unit:
+    usaspending_object: prime_awards
+    grain: contract_award_unique_key
+    key_fields: [contract_award_unique_key, award_id_piid]
+    raw_table: raw.va_fy2023_contracts
+    governed_table: governed.prime_awards
+
+  financial_ledger:
+    usaspending_object: award_transactions
+    grain: contract_award_unique_key
+    key_fields: [contract_award_unique_key, award_base_action_date, total_obligated_amount]
+    raw_table: raw.va_fy2023_contracts
+    governed_table: governed.financial_ledger
+
+  org_hierarchy:
+    usaspending_object: awarding_agency
+    grain: awarding_agency_code + awarding_sub_agency_code
+    key_fields: [awarding_agency_code, awarding_agency_name, awarding_sub_agency_code]
+    raw_table: raw.va_fy2023_contracts
+    governed_table: governed.org_hierarchy
+
+  reference_data:
+    usaspending_object: naics_psc_codes
+    grain: naics_code + product_or_service_code per award
+    key_fields: [naics_code, product_or_service_code]
+    raw_table: raw.va_fy2023_contracts
+    governed_table: governed.reference_naics
+
+  geography:
+    usaspending_object: place_of_performance
+    grain: primary_place_of_performance fields per award
+    key_fields: [primary_place_of_performance_country_code, primary_place_of_performance_state_code]
+    raw_table: raw.va_fy2023_contracts
+    governed_table: governed.geography

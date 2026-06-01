@@ -1,0 +1,75 @@
+# Data Quality Policy
+# Nicholas Hidalgo
+# Defines DQ thresholds consumed by the ai-readiness-reviewer and data-quality-analyst agents.
+
+version: "0.1.0"
+last_updated: "2026-06-01"
+
+policy_statement: >
+  Data quality is a first-class requirement for all analytics and AI use. This policy defines
+  the minimum acceptable quality thresholds for each dimension. No dataset is approved for
+  AI or analytics use unless all high-severity controls pass and the composite DQ score meets
+  the minimum threshold. Thresholds are enforced by the data-quality-analyst agent and
+  reviewed by the ai-readiness-reviewer agent.
+
+composite_score:
+  minimum_for_analytics: 80.0
+  minimum_for_ai_training: 95.0
+  calculation: >
+    weighted_pass_rate where HIGH severity controls have weight 3,
+    MEDIUM have weight 2, LOW have weight 1.
+  source_of_truth: reference-implementation/dq_results/
+
+severity_thresholds:
+  high:
+    all_must_pass: true
+    description: >
+      All HIGH severity controls must pass before a dataset is approved for any use.
+      A single HIGH failure blocks analytics and AI use.
+  medium:
+    max_failure_rate: 0.10
+    description: No more than 10% of MEDIUM severity controls may fail for analytics approval.
+  low:
+    max_failure_rate: 0.25
+    description: No more than 25% of LOW severity controls may fail for analytics approval.
+
+dimension_thresholds:
+  completeness:
+    critical_field_null_rate_max: 0.0
+    non_critical_field_null_rate_max: 0.01
+  validity:
+    primary_key_invalid_rate_max: 0.0
+    enum_field_invalid_rate_max: 0.005
+    numeric_outlier_rate_max: 0.001
+  uniqueness:
+    primary_key_duplicate_rate_max: 0.0
+  consistency:
+    date_inversion_rate_max: 0.001
+    cross_field_inconsistency_rate_max: 0.005
+  timeliness:
+    max_data_age_days_for_live: 60
+    snapshot_datasets: timeliness_check_reports_age_only
+  integrity:
+    foreign_key_orphan_rate_max: 0.001
+  conformity:
+    format_nonconforming_rate_max: 0.005
+
+remediation_slas:
+  high_severity_failure:
+    initial_triage_hours: 24
+    resolution_days: 7
+  medium_severity_failure:
+    initial_triage_days: 2
+    resolution_days: 14
+  low_severity_failure:
+    initial_triage_days: 5
+    resolution_days: 30
+
+reporting:
+  dq_score_reported_in: scorecard/
+  issue_log: issues/governance_issue_log.csv
+  audit_log: audits/audit_log.jsonl
+  never_fabricate: >
+    DQ scores and metrics are never fabricated. Every reported metric must trace
+    to a file in reference-implementation/dq_results/. If the source file is absent,
+    the metric is reported as "not yet measured".

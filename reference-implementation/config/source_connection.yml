@@ -1,0 +1,33 @@
+# Source Connection Configuration — USAspending.gov
+# Nicholas Hidalgo
+# Database credentials are loaded from environment variables; never hardcode secrets here.
+
+usaspending:
+  base_url: "https://api.usaspending.gov"
+  bulk_download_endpoint: "/api/v2/bulk_download/awards/"
+  status_endpoint: "/api/v2/bulk_download/status/"
+  authentication: none
+  rate_limit_note: >
+    USAspending.gov imposes no formal rate limit on the bulk download API, but large
+    requests trigger asynchronous file generation. Poll the status endpoint until
+    status = "finished" before downloading the file.
+
+warehouse:
+  type: postgresql
+  host: "${PGHOST}"
+  port: "${PGPORT}"
+  database: "${PGDATABASE}"
+  user: "${PGUSER}"
+  password: "${PGPASSWORD}"
+  raw_schema: raw
+  governed_schema: governed
+  access_mode: read_write_for_ingest_read_only_for_agents
+  note: >
+    All automated governance agents (data-quality-analyst, ai-readiness-reviewer, etc.)
+    use read-only credentials. Only the loader (ingest/loader.py) uses a write-capable
+    connection to load raw data.
+
+output:
+  raw_data_path: reference-implementation/data/raw/
+  processed_data_path: reference-implementation/data/processed/
+  dq_results_path: reference-implementation/dq_results/

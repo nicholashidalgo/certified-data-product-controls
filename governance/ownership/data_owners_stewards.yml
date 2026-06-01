@@ -1,0 +1,108 @@
+# Data Ownership and Stewardship Registry
+# Nicholas Hidalgo
+
+version: "0.1.0"
+last_updated: "2026-06-01"
+
+# Note: Role assignments below are generic governance roles mapped to domains.
+# In a live deployment, each role entry would be populated with a named individual
+# or team. For Phase 0 (reference implementation), roles are defined by function.
+
+domains:
+
+  - domain: party_master
+    description: Recipient identity data — UEI, parent recipient, recipient names.
+    data_owner:
+      role: data_owner
+      responsibilities:
+        - Approve data contract and quality thresholds
+        - Escalation path for P1/P2 issues
+        - Quarterly contract review
+    data_steward:
+      role: data_steward
+      responsibilities:
+        - Maintain glossary terms for recipient fields
+        - Monitor DQ controls PM-C-001, PM-V-001, PM-U-001, PM-C-002
+        - Triage and assign issues within SLA
+        - Update classification policy for new fields
+
+  - domain: operational_unit
+    description: Prime award records — PIID, award type, obligation amounts, recipient linkage.
+    data_owner:
+      role: data_owner
+      responsibilities:
+        - Approve data contract and quality thresholds
+        - Authorize schema changes
+        - Escalation path for P1/P2 issues
+    data_steward:
+      role: data_steward
+      responsibilities:
+        - Monitor controls OU-C-001 through OU-C-003, OU-U-001, OU-V-001
+        - Triage award type and uniqueness issues
+        - Maintain CDEs CDE-002 and CDE-003
+
+  - domain: financial_ledger
+    description: Award transactions, obligations, outlays, action dates, period of performance.
+    data_owner:
+      role: data_owner
+      responsibilities:
+        - Approve obligation amount thresholds
+        - Sign off on financial metrics used in executive reporting
+        - Escalation for anomalous obligation values
+    data_steward:
+      role: data_steward
+      responsibilities:
+        - Monitor controls FL-C-001, FL-C-001b, FL-V-001, FL-CON-001, FL-T-001
+        - Investigate date inversion and outlier cases
+        - Maintain CDE-004 and CDE-005
+
+  - domain: org_hierarchy
+    description: Awarding and funding agency hierarchy — toptier and subtier codes and names.
+    data_owner:
+      role: data_owner
+      responsibilities:
+        - Approve agency code validation thresholds
+        - Coordinate with agency reference data owners when codes change
+    data_steward:
+      role: data_steward
+      responsibilities:
+        - Monitor controls OH-C-001, OH-V-001, OH-I-001
+        - Update accepted_values in contracts when agency codes change
+        - Maintain CDE-006
+
+  - domain: reference_data
+    description: NAICS codes, PSC codes, Assistance Listings, agency code lookups.
+    data_owner:
+      role: data_owner
+      responsibilities:
+        - Approve NAICS and PSC validation thresholds
+        - Coordinate with GSA/OMB when reference code sets are updated
+    data_steward:
+      role: data_steward
+      responsibilities:
+        - Monitor controls RD-C-001, RD-V-001, RD-C-002, RD-CON-001
+        - Maintain CDE-007
+        - Track NAICS code set changes (annual updates from Census Bureau)
+
+  - domain: geography
+    description: Place of performance — country, state, city, ZIP, county, congressional district.
+    data_owner:
+      role: data_owner
+      responsibilities:
+        - Approve geography quality thresholds
+        - Coordinate with facility management for VA-specific location validation
+    data_steward:
+      role: data_steward
+      responsibilities:
+        - Monitor controls GEO-C-001, GEO-V-001, GEO-CON-001, GEO-CONF-001
+        - Maintain CDE-008
+        - Flag domestic awards with missing state codes for investigation
+
+governance_council:
+  chair: cio_or_delegate
+  members:
+    - data_owner (one per domain)
+    - analytics_lead
+    - data_engineering_lead
+  cadence: monthly
+  quorum: cio_or_delegate + two_domain_owners
