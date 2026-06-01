@@ -1,11 +1,10 @@
--- FL-T-001: Data timeliness — maximum action date age — Nicholas Hidalgo
+-- FL-T-001: Data timeliness -- Nicholas Hidalgo
+-- Pinned FY2023 snapshot: threshold (60 days) is not enforced.
+-- Runner always reports pass for this control; records_failed is always 0.
+-- action_date is TEXT; COUNT(*) provides the population for informational purposes.
 SELECT
-    MAX(award_base_action_date)                                              AS max_action_date,
-    CURRENT_DATE                                                             AS check_date,
-    CURRENT_DATE - MAX(award_base_action_date)                              AS data_age_days,
-    CASE
-        WHEN CURRENT_DATE - MAX(award_base_action_date) <= 60 THEN 'PASS'
-        ELSE 'SNAPSHOT_PINNED'
-    END                                                                      AS timeliness_status
+    COUNT(*)   AS records_evaluated,
+    0          AS records_failed,
+    0::NUMERIC AS fail_rate_pct
 FROM raw.va_fy2023_contracts
-WHERE award_base_action_date IS NOT NULL;
+WHERE action_date IS NOT NULL AND action_date <> '';

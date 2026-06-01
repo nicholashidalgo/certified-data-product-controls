@@ -80,7 +80,7 @@ controls:
     owner_role: data_steward
     rule_ref: reference-implementation/sql/operational_unit/ou_c_001_award_id.sql
     description: >
-      Every prime award must have a non-null generated_unique_award_id. This is the
+      Every prime award must have a non-null contract_award_unique_key. This is the
       stable system key for all cross-table joins and deduplication.
     threshold:
       metric: null_rate
@@ -110,8 +110,8 @@ controls:
     owner_role: data_steward
     rule_ref: reference-implementation/sql/operational_unit/ou_u_001_award_uniqueness.sql
     description: >
-      generated_unique_award_id must be unique across the prime awards table.
-      Duplicates cause double-counting in all downstream aggregations.
+      contract_award_unique_key must be unique across the governed.v_award_grain view.
+      Runs at award grain; duplicates in the view indicate a collapse-logic error.
     threshold:
       metric: duplicate_rate
       operator: lte

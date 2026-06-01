@@ -2,8 +2,25 @@
 # Nicholas Hidalgo
 # Source-to-consumer lineage for all six domains in the VA FY2023 contracts reference implementation.
 
-version: "0.1.0"
+version: "0.2.0"
 last_updated: "2026-06-01"
+
+award_grain_view:
+  object: governed.v_award_grain
+  definition: reference-implementation/sql/views/v_award_grain.sql
+  source: raw.va_fy2023_contracts
+  grain: one row per contract_award_unique_key (44,141 rows from 50,000 transactions)
+  collapse_rules:
+    total_dollars_obligated: MAX across transactions (running cumulative total as reported by USAspending)
+    sum_federal_action_obligation: SUM of federal_action_obligation across all transactions for the award
+    first_action_date: MIN(action_date) — base/first action date
+    last_action_date: MAX(action_date) — most recent modification date
+    all_other_fields: taken from the most-recent transaction row (ORDER BY action_date DESC, last_modified_date DESC)
+  used_by_controls: [OU-C-001, OU-C-002, OU-U-001, OU-V-001, OU-C-003]
+  note: >
+    Award-level controls MUST run against this view, not raw.va_fy2023_contracts.
+    Running OU-U-001 against raw transactions would falsely flag every multi-transaction
+    award as a duplicate. The view collapses to award grain first.
 
 lineage:
 

@@ -1,6 +1,15 @@
 # Data files — reproduce from loader, do not commit
 reference-implementation/data/
 
+# Tool-specific runtime configuration — not tracked in the public repo
+# The public repo tracks agents/, prompts/, AGENTS.md, docs/agents.md instead.
+.claude/
+.codex/
+CLAUDE.md
+
+# Local review artifacts — not tracked in the public repo
+review-artifacts/
+
 # Environment and secrets
 .env
 .env.*
@@ -55,7 +64,8 @@ npm-debug.log*
 *.log
 logs/
 
-# Generated outputs that shouldn't be committed
-reference-implementation/dq_results/*.json
+# DQ results are tracked evidence — run_*.json, latest.json, RESULTS_SCHEMA.md,
+# and summary_*.md are committed. Exclude nothing in dq_results/.
 reports/*.pdf
 scorecard/*.html
+review-artifacts/

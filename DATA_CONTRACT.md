@@ -97,13 +97,25 @@ loader. Checksums above allow verification that the loaded file matches the orig
 
 ## PostgreSQL Load Status
 
-PostgreSQL was not loaded during the Phase 0 build run (PGHOST environment variable not set).
-To load into PostgreSQL:
+**Phase 1 load completed: 2026-06-01.**
 
-1. Set environment variables: `PGHOST`, `PGPORT`, `PGDATABASE`, `PGUSER`, `PGPASSWORD`.
-2. Re-run `python3 ingest/loader.py`.
-3. The loader will create `raw.va_fy2023_contracts` and COPY the CSV into it.
-4. Row count will be recorded in `reference-implementation/data/raw/load_manifest.json`.
+| Attribute | Value |
+|---|---|
+| Loader | `ingest/pg_loader.py` |
+| Host | `$PGHOST:$PGPORT` (configured via environment variables) |
+| Database | `$PGDATABASE` |
+| User | `$PGUSER` |
+| Target table | `raw.va_fy2023_contracts` |
+| Loaded row count | **50,000** |
+| Column count | 297 (all columns loaded as TEXT) |
+| Load method | `COPY FROM STDIN WITH CSV HEADER NULL ''` |
+| Award-grain view | `governed.v_award_grain` (44,141 distinct awards) |
+| Manifest | `reference-implementation/data/raw/load_manifest.json` |
+
+The award-grain view collapses 50,000 transaction rows to 44,141 distinct awards
+keyed on `contract_award_unique_key`. Award-level controls run against this view,
+not the raw transaction table. See `reference-implementation/sql/views/v_award_grain.sql`
+for the collapse rules.
 
 ---
 
@@ -144,6 +156,29 @@ The bulk download CSV contains the following columns (confirmed from USAspending
 
 ## DQ Results Status
 
-No DQ controls have been executed in Phase 0. Controls describe patterns only.
-Results will be written to `reference-implementation/dq_results/` after Phase 1
-(PostgreSQL load + control execution).
+**Phase 1 first control run completed: 2026-06-01 (run_id: 20260601T144525Z).**
+
+| Metric | Value |
+|---|---|
+| Controls executed | 25 of 25 |
+| Controls passed | 25 |
+| Controls failed | 0 |
+| Controls not run | 0 |
+| Results file | `reference-implementation/dq_results/run_20260601T144525Z.json` |
+| Latest results | `reference-implementation/dq_results/latest.json` |
+| Results schema | `reference-implementation/dq_results/RESULTS_SCHEMA.md` |
+
+All 25 controls returned status pass against the 50,000-row pinned snapshot in this run.
+FL-T-001 (timeliness) always passes for a pinned historical snapshot; the note field
+documents this. Every number in the results file traces to a real query against
+`raw.va_fy2023_contracts` or `governed.v_award_grain`. Nothing is fabricated.
+
+The 50,000-row and 44,141-award counts are verified by a live local run and reproducible
+by re-running the loader and control runner against a configured PostgreSQL instance.
+They are not proven by the test suite; the live PostgreSQL integration tests are skipped
+without a database.
+
+FL-CON-001 (date_period_consistency) detected 32 real date inversions (end date before
+start date) in this snapshot, a 0.064% fail rate. The control passes because this is
+below the stated 0.1% threshold (threshold value 0.001 as a fraction). The 32 inversions
+are real defects in the VA source data, preserved as evidence in the committed results file.

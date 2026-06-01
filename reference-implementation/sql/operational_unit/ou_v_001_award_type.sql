@@ -1,10 +1,12 @@
--- OU-V-001: Award type code validity (must be A, B, C, or D for contracts) — Nicholas Hidalgo
+-- OU-V-001: Award type code validity (must be A, B, C, or D) -- Nicholas Hidalgo
+-- Runs at award grain against governed.v_award_grain. Column: award_type_code.
 SELECT
-    COUNT(*)                                                                           AS total_rows,
-    SUM(CASE WHEN contract_award_type NOT IN ('A', 'B', 'C', 'D') THEN 1 ELSE 0 END) AS invalid_type_count,
+    COUNT(*) FILTER (WHERE award_type_code IS NOT NULL AND award_type_code <> '') AS records_evaluated,
+    SUM(CASE WHEN award_type_code IS NOT NULL AND award_type_code <> ''
+                  AND award_type_code NOT IN ('A','B','C','D') THEN 1 ELSE 0 END) AS records_failed,
     ROUND(
-        SUM(CASE WHEN contract_award_type NOT IN ('A', 'B', 'C', 'D') THEN 1 ELSE 0 END)::NUMERIC
-        / NULLIF(COUNT(*), 0) * 100, 4
-    )                                                                                  AS invalid_rate_pct
-FROM raw.va_fy2023_contracts
-WHERE contract_award_type IS NOT NULL;
+        SUM(CASE WHEN award_type_code IS NOT NULL AND award_type_code <> ''
+                      AND award_type_code NOT IN ('A','B','C','D') THEN 1 ELSE 0 END)::NUMERIC
+        / NULLIF(COUNT(*) FILTER (WHERE award_type_code IS NOT NULL AND award_type_code <> ''), 0) * 100, 6
+    )                                                                             AS fail_rate_pct
+FROM governed.v_award_grain;
