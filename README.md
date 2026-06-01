@@ -4,7 +4,7 @@
 
 <div align="center">
 
-# data-governance-control-plane
+# Data Governance Control Plane
 
 **Governance-as-code reference implementation for federal spending data. Real data, declarative controls, committed evidence, zero synthetic rows.**
 
