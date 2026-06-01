@@ -77,6 +77,17 @@ sequenceDiagram
 
 ## Evidence summary
 
+<div align="center">
+
+![Transactions](https://img.shields.io/badge/VA_FY2023_transactions-50%2C000-555555?style=flat-square)
+![Awards](https://img.shields.io/badge/distinct_awards-44%2C141-555555?style=flat-square)
+![Controls](https://img.shields.io/badge/controls_passed-25%20of%2025-2e7d32?style=flat-square)
+![Defects](https://img.shields.io/badge/FL--CON--001_date_inversions_caught-32-b35900?style=flat-square)
+![Raw data](https://img.shields.io/badge/raw_data-gitignored%20%2F%20reproducible-555555?style=flat-square)
+![Evidence](https://img.shields.io/badge/DQ_evidence-committed-555555?style=flat-square)
+
+</div>
+
 Latest run: `20260601T152809Z`. All numbers below trace to committed files in `reference-implementation/dq_results/`.
 
 | Metric | Value | Source |
