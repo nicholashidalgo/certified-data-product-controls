@@ -19,7 +19,7 @@ Maps this control plane's operating-model components to four external governance
 | SQL control patterns (`reference-implementation/sql/`) | Data Quality Management | Data Quality Management | Data quality rules (Part 8) | MEASURE — operationalize controls |
 | DQ results (`reference-implementation/dq_results/`) | Data Quality Management | Data Quality Management | Data quality measurement results (Part 61) | MEASURE — evidence of control execution |
 | Issue log (`issues/governance_issue_log.csv`) | Data Quality Management | Data Governance | — | RESPOND — track and remediate data quality failures |
-| Audit log (`audits/audit_log.jsonl`) | Data Governance | Data Governance | Traceability (Part 2) | GOVERN + RESPOND — tamper-evident evidence chain |
+| Audit log (`audits/audit_log.jsonl`) | Data Governance | Data Governance | Traceability (Part 2) | GOVERN + RESPOND — append-only evidence log |
 | Maturity model (`framework/maturity-model.md`) | Data Governance | Data Governance Maturity | — | GOVERN — organizational capability assessment |
 | AI readiness review (`reports/`) | Data Governance | Data Quality Management | — | MAP + MEASURE — fitness for AI/analytics use |
 | CIO briefing (`reports/`) | Data Governance | Data Governance | — | GOVERN — executive accountability |

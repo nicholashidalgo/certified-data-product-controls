@@ -36,7 +36,7 @@ roles:
     dq_results_access: read
 
   - role: governance_agent
-    description: Automated Claude Code subagents — read-only database access.
+    description: Automated governance agents — read-only database access.
     database_access: read (all schemas, read-only)
     governance_access: read
     dq_results_access: read

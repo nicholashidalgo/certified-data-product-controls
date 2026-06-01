@@ -156,7 +156,7 @@ The bulk download CSV contains the following columns (confirmed from USAspending
 
 ## DQ Results Status
 
-**Phase 1 first control run completed: 2026-06-01 (run_id: 20260601T144525Z).**
+**Phase 1 first control run completed: 2026-06-01 (run_id: 20260601T152809Z).**
 
 | Metric | Value |
 |---|---|
@@ -164,7 +164,7 @@ The bulk download CSV contains the following columns (confirmed from USAspending
 | Controls passed | 25 |
 | Controls failed | 0 |
 | Controls not run | 0 |
-| Results file | `reference-implementation/dq_results/run_20260601T144525Z.json` |
+| Results file | `reference-implementation/dq_results/run_20260601T152809Z.json` |
 | Latest results | `reference-implementation/dq_results/latest.json` |
 | Results schema | `reference-implementation/dq_results/RESULTS_SCHEMA.md` |
 

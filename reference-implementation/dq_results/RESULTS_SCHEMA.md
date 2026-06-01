@@ -25,7 +25,7 @@ Both files contain identical JSON content for the run that generated them.
 
 ```json
 {
-  "run_id": "20260601T144525Z",
+  "run_id": "20260601T152809Z",
   "run_timestamp": "2026-06-01T14:45:25.180490+00:00",
   "source_table": "raw.va_fy2023_contracts",
   "award_view": "governed.v_award_grain",
