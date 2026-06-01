@@ -1,4 +1,8 @@
 <div align="center">
+<img src="docs/assets/banner.svg" alt="Data Governance Control Plane" width="100%" />
+</div>
+
+<div align="center">
 
 # data-governance-control-plane
 
@@ -17,6 +21,22 @@
 ---
 
 An industry-neutral, declarative governance engine that runs machine-readable data quality controls against real federal spending data, produces committed evidence artifacts, tracks issues, and is operated by six tool-neutral governance agents. The reference implementation is pinned to a 50,000-row snapshot of VA contract awards, FY2023, sourced from USAspending.gov. This is a governance-as-code reference implementation demonstrating declarative control design, grain-aware SQL patterns, and evidence-first architecture, not an enterprise-wide or full-production deployment.
+
+---
+
+## Why a control plane
+
+| Concern | Without a control plane | With this control plane | Evidence in this repo |
+|---|---|---|---|
+| Source trust | Data arrives with no recorded origin or integrity check | Pinned source with recorded endpoint, pull date, and SHA-256 checksums | [DATA_CONTRACT.md](DATA_CONTRACT.md) |
+| Data quality | Defects surface downstream, often in a report | 25 declarative controls run before use, results recorded | [framework/control-library.yaml](framework/control-library.yaml), [run_20260601T152809Z.json](reference-implementation/dq_results/run_20260601T152809Z.json) |
+| Grain control | Aggregations silently double count on multi-row keys | Award controls run on a governed view, transaction controls on raw, grain is explicit | governed.v_award_grain in [lineage_map.yml](governance/lineage/lineage_map.yml) |
+| Issue remediation | Problems are found ad hoc and lost | Failed checks become tracked issues with owner and severity | [audits/audit_log.jsonl](audits/audit_log.jsonl) |
+| Auditability | No record of what ran or what it found | Append-only run log and committed result evidence | [audits/audit_log.jsonl](audits/audit_log.jsonl), [summary_20260601T152809Z.md](reference-implementation/dq_results/summary_20260601T152809Z.md) |
+| AI readiness | Data fed to models with no screening or policy | Readiness controls and usage policy mapped to NIST AI RMF, not a certification | [governance/policies/ai_usage.yml](governance/policies/ai_usage.yml), [data_classification_policy.yml](governance/classification/data_classification_policy.yml) |
+| Executive confidence | Trust is asserted | Trust is shown with reproducible evidence | [summary_20260601T152809Z.md](reference-implementation/dq_results/summary_20260601T152809Z.md) |
+
+The controls catch real defects. Control FL-CON-001 found 32 real period-of-performance date inversions in the VA FY2023 snapshot, a 0.064 percent fail rate below the 0.1 percent threshold, status pass.
 
 ---
 
