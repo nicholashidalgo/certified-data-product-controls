@@ -15,12 +15,6 @@ review-artifacts/
 .env.*
 !.env.example
 
-# Personal interview / translation documents
-resume_translation.md
-interview_talk_track.md
-*interview_prep*
-*interview_notes*
-
 # Python
 __pycache__/
 *.py[cod]

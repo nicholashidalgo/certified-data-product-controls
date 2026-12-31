@@ -1,12 +1,12 @@
 [build-system]
 requires = ["setuptools>=68", "wheel"]
-build-backend = "setuptools.backends.legacy:build"
+build-backend = "setuptools.build_meta"
 
 [project]
 name = "data-governance-control-plane"
 version = "0.1.0"
 description = "Governance-as-code control plane for federal spending data"
-authors = [{ name = "Nicholas Hidalgo", email = "nickhidalgo07@gmail.com" }]
+authors = [{ name = "Nicholas Hidalgo", email = "analytics@nicholashidalgo.com" }]
 license = { text = "MIT" }
 requires-python = ">=3.11"
 dependencies = [
@@ -16,7 +16,6 @@ dependencies = [
     "pandas>=2.1.0",
     "python-dotenv>=1.0.0",
     "tqdm>=4.66.0",
-    "hashlib-compat>=1.0.0",
 ]
 
 [project.optional-dependencies]
@@ -26,6 +25,9 @@ dev = [
     "ruff>=0.1.0",
     "mypy>=1.5.0",
 ]
+
+[tool.setuptools]
+packages = ["ingest", "tools"]
 
 [tool.ruff]
 line-length = 100
